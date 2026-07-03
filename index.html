@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>建設業 離職率・高齢化率 無料診断</title>
+<meta name="description" content="建設業に特化した離職率・高齢化率の無料診断ツール。数字を入れるだけで業界平均と比較し、自社の人材リスクがすぐわかります。">
+<style>
+  :root{
+    --green:#1e9e5a; --green-bg:#e6f6ec;
+    --amber:#d98a00; --amber-bg:#fdf3e0;
+    --red:#d0392b;   --red-bg:#fbe9e7;
+    --ink:#1f2933; --sub:#5b6773; --line:#e2e6ea; --bg:#f4f6f8;
+    --brand:#0f5c8c; --brand-dark:#0a4266;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+    line-height:1.6; padding:16px;
+  }
+  .wrap{max-width:720px; margin:0 auto;}
+  header{
+    text-align:center; background:var(--brand); color:#fff;
+    border-radius:14px; padding:26px 18px; margin-bottom:18px;
+  }
+  header .tag{font-size:.8rem; background:rgba(255,255,255,.18); display:inline-block; padding:3px 12px; border-radius:999px; margin-bottom:8px;}
+  header h1{font-size:1.45rem; margin:0 0 8px; line-height:1.4;}
+  header p{margin:0; font-size:.9rem; opacity:.92;}
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:14px;
+    padding:20px; margin-bottom:18px; box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  .card h2{
+    font-size:1.05rem; margin:0 0 14px; padding-bottom:8px;
+    border-bottom:2px solid var(--line); display:flex; align-items:center; gap:8px;
+  }
+  .step{
+    background:var(--brand); color:#fff; font-size:.75rem; font-weight:700;
+    padding:2px 10px; border-radius:999px; white-space:nowrap;
+  }
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:.9rem; margin-bottom:5px; font-weight:600;}
+  .field .hint{font-size:.78rem; color:var(--sub); font-weight:normal;}
+  .req{color:var(--red); font-size:.75rem; margin-left:4px;}
+  .field input{
+    width:100%; font-size:1.05rem; padding:11px 12px;
+    border:1.5px solid var(--line); border-radius:8px;
+  }
+  .field input[type=number]{text-align:right;}
+  .field input:focus{outline:none; border-color:var(--brand);}
+  .field input.err{border-color:var(--red); background:var(--red-bg);}
+  .row{display:flex; gap:12px;}
+  .row .field{flex:1;}
+  .btn{
+    display:block; width:100%; padding:15px; border:none; border-radius:10px;
+    background:var(--brand); color:#fff; font-size:1.1rem; font-weight:700; cursor:pointer;
+  }
+  .btn:hover{background:var(--brand-dark);}
+  .btn:disabled{background:#9db4c4; cursor:default;}
+  .privacy{font-size:.75rem; color:var(--sub); margin-top:10px; text-align:center;}
+  .errmsg{color:var(--red); font-size:.85rem; margin-top:8px; text-align:center; display:none;}
+
+  /* 結果 */
+  #resultArea{display:none;}
+  .result{
+    text-align:center; padding:16px; border-radius:12px; margin-top:6px;
+    border:1.5px solid var(--line);
+  }
+  .result .rlabel{font-size:.85rem; font-weight:700; color:var(--sub);}
+  .result .rate{font-size:2.2rem; font-weight:800; line-height:1.15;}
+  .result .verdict{font-size:.98rem; font-weight:700; margin-top:2px;}
+  .result .avg{font-size:.8rem; color:var(--sub); margin-top:4px;}
+  .bar{
+    position:relative; height:14px; border-radius:7px; margin:26px 6px 4px;
+    background:linear-gradient(90deg, var(--green) 0%, var(--green) 33%, #f1c14b 33%, #f1c14b 66%, var(--red) 66%, var(--red) 100%);
+  }
+  .bar .marker{
+    position:absolute; top:-6px; width:0; height:0;
+    border-left:7px solid transparent; border-right:7px solid transparent;
+    border-top:10px solid var(--ink); transform:translateX(-7px);
+  }
+  .bar .avgline{position:absolute; top:-4px; bottom:-4px; width:2px; background:#555;}
+  .bar .avgtag{position:absolute; top:-22px; font-size:.68rem; color:#555; transform:translateX(-50%); white-space:nowrap;}
+  .scale{display:flex; justify-content:space-between; font-size:.72rem; color:var(--sub); margin:2px 6px 14px;}
+  .g-green{color:var(--green);} .g-amber{color:var(--amber);} .g-red{color:var(--red);}
+  .bg-green{background:var(--green-bg); border-color:var(--green);}
+  .bg-amber{background:var(--amber-bg); border-color:var(--amber);}
+  .bg-red{background:var(--red-bg); border-color:var(--red);}
+  .comment{margin-top:12px; font-size:.9rem; background:var(--bg); padding:14px; border-radius:8px;}
+  .thanks{
+    text-align:center; background:var(--green-bg); border:1.5px solid var(--green);
+    border-radius:12px; padding:14px; font-size:.9rem; margin-top:14px;
+  }
+  footer{text-align:center; font-size:.72rem; color:var(--sub); margin:22px 0;}
+  @media print{ body{background:#fff;} .btn{display:none;} .card{box-shadow:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">建設業特化・完全無料</div>
+    <h1>離職率・高齢化率 かんたん診断</h1>
+    <p>数字を入れるだけ30秒。建設業の平均と比べて、<br>自社の「人材リスク」がその場でわかります。</p>
+  </header>
+
+  <form id="shindanForm" onsubmit="return false;">
+    <div class="card">
+      <h2><span class="step">STEP 1</span> 会社情報</h2>
+      <div class="field">
+        <label>会社名<span class="req">必須</span></label>
+        <input id="company" type="text" placeholder="例）○○建設株式会社" autocomplete="organization">
+      </div>
+      <div class="field">
+        <label>メールアドレス<span class="req">必須</span><br>
+        <span class="hint">診断結果の控えと、人材定着に役立つ情報をお送りする場合があります</span></label>
+        <input id="email" type="email" placeholder="例）info@example.co.jp" autocomplete="email">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">STEP 2</span> 社員数の入力</h2>
+      <div class="row">
+        <div class="field">
+          <label>1年前の社員数<span class="req">必須</span><br><span class="hint">期首の在籍者数</span></label>
+          <input id="startCount" type="number" min="1" inputmode="numeric" placeholder="例）20">
+        </div>
+        <div class="field">
+          <label>この1年の離職者数<span class="req">必須</span><br><span class="hint">辞めた人の合計</span></label>
+          <input id="leavers" type="number" min="0" inputmode="numeric" placeholder="例）3">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>現在の社員数<span class="req">必須</span></label>
+          <input id="totalCount" type="number" min="1" inputmode="numeric" placeholder="例）20">
+        </div>
+        <div class="field">
+          <label>うち55歳以上<span class="req">必須</span></label>
+          <input id="seniorCount" type="number" min="0" inputmode="numeric" placeholder="例）8">
+        </div>
+      </div>
+      <div class="field">
+        <label>うち29歳以下（任意）<br><span class="hint">若手の確保状況もあわせて診断します</span></label>
+        <input id="youngCount" type="number" min="0" inputmode="numeric" placeholder="例）2">
+      </div>
+      <button class="btn" id="submitBtn" type="button" onclick="runShindan()">無料で診断する</button>
+      <div class="errmsg" id="errMsg"></div>
+      <div class="privacy">ご入力いただいた情報は診断サービスの提供および建設業の人材動向調査のために利用します。第三者に提供することはありません。</div>
+    </div>
+  </form>
+
+  <!-- 診断結果 -->
+  <div id="resultArea">
+    <div class="card">
+      <h2>📊 診断結果</h2>
+
+      <div id="turnoverResult" class="result">
+        <div class="rlabel">離職率（年間）</div>
+        <div class="rate">—</div>
+        <div class="verdict"></div>
+      </div>
+      <div class="bar" id="turnoverBar">
+        <div class="avgline"></div><div class="avgtag"></div>
+        <div class="marker" style="left:0;"></div>
+      </div>
+      <div class="scale"><span>0%</span><span>15%</span><span>30%以上</span></div>
+
+      <div id="agingResult" class="result">
+        <div class="rlabel">高齢化率（55歳以上の割合）</div>
+        <div class="rate">—</div>
+        <div class="verdict"></div>
+      </div>
+      <div class="bar" id="agingBar">
+        <div class="avgline"></div><div class="avgtag"></div>
+        <div class="marker" style="left:0;"></div>
+      </div>
+      <div class="scale"><span>0%</span><span>30%</span><span>60%以上</span></div>
+
+      <div id="youngResult" class="comment" style="display:none;"></div>
+      <div class="comment" id="overallComment"></div>
+      <div class="thanks" id="thanksMsg" style="display:none;">
+        ✅ 診断が完了しました。この画面はそのまま印刷・保存できます（Ctrl+P）。
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    ※判定の目安は建設業界の一般的な水準に基づく参考値です。<br>
+    運営：つなぐたすける土木株式会社
+  </footer>
+</div>
+
+<script>
+/* ===== 設定 ===== */
+// データ送信先（Google Apps ScriptのウェブアプリURL）。未設定("")の間は送信せず診断のみ動作します。
+const GAS_URL = "";
+
+// 判定基準（建設業の一般的な水準）
+const BENCHMARK = {
+  turnover: { avg: 10.0, good: 10.0, warn: 15.0 }, // 年間離職率(%)
+  aging:    { avg: 36.0, good: 30.0, warn: 40.0 }, // 55歳以上割合(%)
+  young:    { avg: 12.0 }                          // 29歳以下割合(%)
+};
+const BAR_MAX = { turnover: 30, aging: 60 };
+/* ================ */
+
+const $ = id => document.getElementById(id);
+const fmt = n => (Math.round(n*10)/10).toFixed(1);
+
+function classify(rate, good, warn){
+  if(rate < good) return {cls:'green', word:'良好'};
+  if(rate < warn) return {cls:'amber', word:'平均並み'};
+  return {cls:'red', word:'要注意'};
+}
+
+function setBar(barId, rate, cfg, barMax){
+  const bar = $(barId);
+  bar.querySelector('.marker').style.left = Math.max(0, Math.min(100, rate/barMax*100)) + '%';
+  const avgPos = Math.max(0, Math.min(100, cfg.avg/barMax*100));
+  bar.querySelector('.avgline').style.left = avgPos + '%';
+  const tag = bar.querySelector('.avgtag');
+  tag.style.left = avgPos + '%';
+  tag.textContent = '建設業平均 ' + cfg.avg + '%';
+}
+
+function showResult(boxId, rate, cfg){
+  const box = $(boxId);
+  const c = classify(rate, cfg.good, cfg.warn);
+  box.querySelector('.rate').textContent = fmt(rate) + '%';
+  box.querySelector('.rate').className = 'rate g-' + c.cls;
+  const diff = rate - cfg.avg;
+  box.querySelector('.verdict').textContent = c.word + '（建設業平均 ' + cfg.avg + '% より ' +
+    (diff >= 0 ? '+' + fmt(diff) + 'pt 高い' : fmt(Math.abs(diff)) + 'pt 低い') + '）';
+  box.className = 'result bg-' + c.cls;
+  return c;
+}
+
+function validate(){
+  const checks = [
+    ['company', v => v.trim().length > 0],
+    ['email',   v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())],
+    ['startCount', v => parseFloat(v) > 0],
+    ['leavers',    v => v !== '' && parseFloat(v) >= 0],
+    ['totalCount', v => parseFloat(v) > 0],
+    ['seniorCount',v => v !== '' && parseFloat(v) >= 0],
+  ];
+  let ok = true;
+  for(const [id, test] of checks){
+    const el = $(id);
+    const pass = test(el.value);
+    el.classList.toggle('err', !pass);
+    if(!pass) ok = false;
+  }
+  return ok;
+}
+
+function runShindan(){
+  const err = $('errMsg');
+  if(!validate()){
+    err.textContent = '赤枠の項目をご確認ください（会社名・メール・社員数は必須です）';
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+
+  const company = $('company').value.trim();
+  const email = $('email').value.trim();
+  const start = parseFloat($('startCount').value);
+  const leave = parseFloat($('leavers').value);
+  const total = parseFloat($('totalCount').value);
+  const senior = parseFloat($('seniorCount').value);
+  const youngRaw = $('youngCount').value;
+  const young = youngRaw === '' ? null : parseFloat(youngRaw);
+
+  const turnover = leave / start * 100;
+  const aging = senior / total * 100;
+  const youngRate = young === null ? null : young / total * 100;
+
+  // 結果表示
+  const ct = showResult('turnoverResult', turnover, BENCHMARK.turnover);
+  const ca = showResult('agingResult', aging, BENCHMARK.aging);
+  setBar('turnoverBar', turnover, BENCHMARK.turnover, BAR_MAX.turnover);
+  setBar('agingBar', aging, BENCHMARK.aging, BAR_MAX.aging);
+
+  const yr = $('youngResult');
+  if(youngRate !== null){
+    const ok = youngRate >= BENCHMARK.young.avg;
+    yr.style.display = 'block';
+    yr.innerHTML = '若手（29歳以下）比率：<b>' + fmt(youngRate) + '%</b>　建設業平均 ' + BENCHMARK.young.avg + '% ' +
+      (ok ? '<span class="g-green">を上回っており、若手確保は良好です。</span>'
+          : '<span class="g-red">を下回っています。若手採用・定着の強化が課題です。</span>');
+  } else { yr.style.display = 'none'; }
+
+  const msgs = [];
+  if(turnover < BENCHMARK.turnover.good) msgs.push('✔ 離職率は建設業平均より低く、定着はうまくいっています。');
+  else if(turnover < BENCHMARK.turnover.warn) msgs.push('⚠ 離職率は業界平均並み。退職理由の把握と改善の余地があります。');
+  else msgs.push('❗ 離職率が高めです。処遇・労働環境・人間関係など離職要因の点検を優先しましょう。');
+  if(aging < BENCHMARK.aging.good) msgs.push('✔ 年齢構成は比較的若く、技能承継の時間的余裕があります。');
+  else if(aging < BENCHMARK.aging.warn) msgs.push('⚠ 高齢化は業界平均並み。計画的な若手採用と技能承継を進めましょう。');
+  else msgs.push('❗ 高齢化が進んでいます。数年内の大量退職に備え、若手採用と技能のマニュアル化が急務です。');
+  $('overallComment').innerHTML = msgs.join('<br>');
+
+  $('resultArea').style.display = 'block';
+  $('thanksMsg').style.display = 'block';
+  $('resultArea').scrollIntoView({behavior:'smooth'});
+
+  // データ送信（GAS_URL設定時のみ）
+  if(GAS_URL){
+    const body = new URLSearchParams({
+      company, email,
+      startCount: start, leavers: leave,
+      turnoverRate: fmt(turnover), turnoverVerdict: ct.word,
+      totalCount: total, seniorCount: senior,
+      agingRate: fmt(aging), agingVerdict: ca.word,
+      youngCount: young === null ? '' : young,
+      youngRate: youngRate === null ? '' : fmt(youngRate),
+      userAgent: navigator.userAgent
+    });
+    fetch(GAS_URL, { method:'POST', mode:'no-cors', body })
+      .catch(() => {}); // 送信失敗しても診断結果の表示は妨げない
+  }
+
+  // 二重送信防止
+  const btn = $('submitBtn');
+  btn.textContent = '診断済み（数値を変えて再診断できます）';
+}
+</script>
+</body>
+</html>
